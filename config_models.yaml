@@ -1,0 +1,65 @@
+# Configuration for Part 2: ML/DL Training, Unseen-Room TTA, Ablations & Live Inference
+
+seed: 42
+
+data:
+  split_mode: "loro"                # "temporal", "loso", or "loro"
+  val_fraction: 0.15
+  test_fraction: 0.20
+  batch_size: 32
+  num_workers: 0
+  augmentations:
+    enabled: true
+    time_shift_max: 8               # Circular shift in samples (at 100 Hz)
+    snr_db_range: [15.0, 30.0]      # Additive Gaussian noise SNR range
+    subcarrier_drop_prob: 0.10      # Random subcarrier zeroing probability
+    packet_drop_rate: 0.0           # Stress-test packet drop rate in [0.0, 0.5]
+
+model:
+  pose_dims: 2
+  d_model: 128
+  n_heads: 4
+  n_transformer_layers: 2
+  dropout: 0.15
+  use_phase: true
+  use_dfs: true
+  use_activity_head: true
+  use_dann: true
+  num_domains: 8                    # Upper bound on room/subject domain IDs
+  decoder_type: "fk_6d"             # "coord" | "fk_6d" | "diffusion"
+  ddim_steps: 8
+  mae_ckpt_path: null               # Optional path to pretrained_csi_mae.pt
+
+pretraining:
+  mask_ratio: 0.65
+  epochs: 10
+  lr: 3.0e-4
+
+loss:
+  conf_threshold: 0.3
+  pose_weight: 1.0
+  rot6d_weight: 0.25
+  bone_weight: 0.25
+  velocity_weight: 0.10
+  activity_weight: 0.30
+  dann_weight: 0.15
+
+training:
+  epochs: 30
+  warmup_epochs: 5                  # Freeze MAE-initialized encoder for first N epochs
+  backbone_lr_mult: 0.1             # Lower LR multiplier after unfreezing encoder
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  grad_clip_norm: 1.0
+  use_amp: true
+  grl_alpha_max: 1.0
+  grl_warmup_epochs: 10
+  out_dir: "runs/pose_dann"
+
+tta:
+  bn_adapt_batches: 10
+  lr: 1.0e-4
+
+evaluation:
+  pck_thresholds: [0.2, 0.5]
+  ablation_epochs: 5

@@ -96,3 +96,4 @@ python 02_ml_dl_models/evaluation/run_ablations.py \
 python 02_ml_dl_models/inference/live_demo_3d.py \
   --config 01_data_labeling/config_labeling.yaml --checkpoint runs/pose_dann/3d_fk_6d/best_pose_3d.pt
 ```
+# 02ML_DL_model_wifi_sensing
